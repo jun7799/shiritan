@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>十日谈 — 路演演示</title>
+
+  <!-- Fonts: Noto Serif SC (display) + Noto Sans SC (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===========================================
+         CSS CUSTOM PROPERTIES (THEME)
+         深色背景 + 金色点缀 = 仪式感
+         =========================================== */
+    :root {
+      /* 颜色体系 */
+      --bg-primary: #0b0e17;
+      --bg-secondary: #111827;
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --bg-card-hover: rgba(255, 255, 255, 0.08);
+      --text-primary: #f0ece4;
+      --text-secondary: #8b8a87;
+      --text-dim: #5a5955;
+      --accent-gold: #d4a04a;
+      --accent-gold-light: #e8c36a;
+      --accent-warm: #c47d3e;
+      --accent-glow: rgba(212, 160, 74, 0.15);
+      --border-subtle: rgba(212, 160, 74, 0.15);
+
+      /* 字体 */
+      --font-display: "Noto Serif SC", serif;
+      --font-body: "Noto Sans SC", sans-serif;
+
+      /* 字号 — 全部使用 clamp() */
+      --title-size: clamp(2rem, 6vw, 5rem);
+      --h2-size: clamp(1.5rem, 4vw, 3rem);
+      --h3-size: clamp(1rem, 2.5vw, 1.5rem);
+      --body-size: clamp(0.8rem, 1.5vw, 1.1rem);
+      --small-size: clamp(0.65rem, 1vw, 0.85rem);
+      --number-size: clamp(4rem, 12vw, 10rem);
+
+      /* 间距 */
+      --slide-padding: clamp(1.5rem, 5vw, 5rem);
+      --content-gap: clamp(0.8rem, 2vw, 2rem);
+      --element-gap: clamp(0.3rem, 1vw, 0.8rem);
+
+      /* 动画 */
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --duration-normal: 0.7s;
+      --duration-slow: 1.2s;
+    }
+
+    /* ===========================================
+         BASE STYLES
+         =========================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      background: var(--bg-primary);
+    }
+
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-body);
+      color: var(--text-primary);
+    }
+
+    /* ===========================================
+         VIEWPORT FITTING: MANDATORY BASE STYLES
+         =========================================== */
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-height: 100%;
+      overflow: hidden;
+      padding: var(--slide-padding);
+    }
+
+    /* ===========================================
+         TYPOGRAPHY
+         =========================================== */
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      line-height: 1.2;
+    }
+
+    .slide-number {
+      position: absolute;
+      top: clamp(1rem, 3vw, 2rem);
+      left: clamp(1rem, 3vw, 2.5rem);
+      font-family: var(--font-body);
+      font-size: var(--small-size);
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* ===========================================
+         BACKGROUND EFFECTS
+         深色渐变 + 微弱网格 + 光晕
+         =========================================== */
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 80%, rgba(212, 160, 74, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(196, 125, 62, 0.04) 0%, transparent 50%),
+        linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      z-index: 0;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 0;
+    }
+
+    .slide > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===========================================
+         ANIMATIONS
+         =========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(25px);
+      transition:
+        opacity var(--duration-normal) var(--ease-out-expo),
+        transform var(--duration-normal) var(--ease-out-expo);
+    }
+
+    .slide.visible .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal:nth-child(1) { transition-delay: 0.05s; }
+    .reveal:nth-child(2) { transition-delay: 0.15s; }
+    .reveal:nth-child(3) { transition-delay: 0.25s; }
+    .reveal:nth-child(4) { transition-delay: 0.35s; }
+    .reveal:nth-child(5) { transition-delay: 0.45s; }
+    .reveal:nth-child(6) { transition-delay: 0.55s; }
+    .reveal:nth-child(7) { transition-delay: 0.65s; }
+    .reveal:nth-child(8) { transition-delay: 0.75s; }
+
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.92);
+      transition:
+        opacity var(--duration-slow) var(--ease-out-expo),
+        transform var(--duration-slow) var(--ease-out-expo);
+    }
+
+    .slide.visible .reveal-scale {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ===========================================
+         PROGRESS BAR
+         =========================================== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-warm));
+      z-index: 9999;
+      transition: width 0.3s ease;
+    }
+
+    /* ===========================================
+         NAV DOTS
+         =========================================== */
+    .nav-dots {
+      position: fixed;
+      right: clamp(0.5rem, 1.5vw, 1.5rem);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1vh, 10px);
+      z-index: 9999;
+    }
+
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      padding: 0;
+    }
+
+    .nav-dot.active {
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px rgba(212, 160, 74, 0.4);
+      transform: scale(1.4);
+    }
+
+    .nav-dot:hover {
+      background: rgba(255,255,255,0.4);
+    }
+
+    /* ===========================================
+         CARD / FEATURE STYLES
+         =========================================== */
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: clamp(0.8rem, 2vw, 1.5rem);
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(212, 160, 74, 0.3);
+    }
+
+    .accent-line {
+      width: clamp(30px, 5vw, 60px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-gold), transparent);
+    }
+
+    .gold-text {
+      color: var(--accent-gold);
+    }
+
+    .dim-text {
+      color: var(--text-secondary);
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--accent-glow);
+      color: var(--accent-gold-light);
+      padding: clamp(2px, 0.5vw, 6px) clamp(8px, 1.5vw, 16px);
+      border-radius: 20px;
+      font-size: var(--small-size);
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    /* ===========================================
+         SLIDE-SPECIFIC STYLES
+         =========================================== */
+
+    /* --- P1 封面 --- */
+    .title-slide .slide-content {
+      align-items: center;
+      text-align: center;
+      gap: var(--content-gap);
+    }
+
+    .title-main {
+      font-size: var(--title-size);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .title-sub {
+      font-size: var(--h3-size);
+      color: var(--text-secondary);
+      font-weight: 300;
+      max-width: min(90vw, 600px);
+      line-height: 1.6;
+    }
+
+    .title-deco {
+      width: clamp(40px, 8vw, 80px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+    }
+
+    /* --- 大号序号 --- */
+    .big-number {
+      font-family: var(--font-display);
+      font-size: var(--number-size);
+      font-weight: 900;
+      color: rgba(212, 160, 74, 0.06);
+      position: absolute;
+      right: clamp(1rem, 5vw, 4rem);
+      bottom: clamp(0rem, 3vh, 2rem);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* --- 痛点卡片 --- */
+    .pain-point {
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(0.5rem, 1.5vw, 1.2rem);
+      padding: clamp(0.6rem, 1.5vw, 1.2rem) 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .pain-icon {
+      font-size: clamp(1.2rem, 2.5vw, 2rem);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .pain-title {
+      font-weight: 700;
+      color: var(--accent-gold-light);
+      font-size: var(--body-size);
+    }
+
+    .pain-desc {
+      color: var(--text-secondary);
+      font-size: var(--small-size);
+      margin-top: 2px;
+    }
+
+    /* --- 对比表格 --- */
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--small-size);
+    }
+
+    .compare-table th {
+      background: rgba(212, 160, 74, 0.08);
+      padding: clamp(6px, 1vw, 12px);
+      text-align: left;
+      font-weight: 500;
+      color: var(--accent-gold-light);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .compare-table td {
+      padding: clamp(5px, 0.8vw, 10px);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+
+    .compare-table tr:last-child td {
+      color: var(--accent-gold-light);
+      font-weight: 500;
+      background: rgba(212, 160, 74, 0.04);
+    }
+
+    .check-mark { color: var(--accent-gold); }
+    .cross-mark { color: var(--text-dim); }
+
+    /* --- 时间线 --- */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.4rem, 1vh, 0.8rem);
+      position: relative;
+      padding-left: clamp(20px, 3vw, 40px);
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: clamp(6px, 1vw, 10px);
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, var(--accent-gold), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: clamp(0.5rem, 1.5vw, 1rem);
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: calc(-1 * clamp(20px, 3vw, 40px) + clamp(2px, 0.5vw, 6px));
+      width: clamp(8px, 1.5vw, 12px);
+      height: clamp(8px, 1.5vw, 12px);
+      border-radius: 50%;
+      background: var(--bg-primary);
+      border: 2px solid var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .timeline-step {
+      font-weight: 700;
+      color: var(--accent-gold);
+      font-size: var(--body-size);
+      min-width: clamp(60px, 10vw, 100px);
+    }
+
+    .timeline-text {
+      color: var(--text-secondary);
+      font-size: var(--small-size);
+    }
+
+    /* --- 路线图 --- */
+    .roadmap {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.3rem, 0.8vh, 0.6rem);
+    }
+
+    .roadmap-item {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.5rem, 1.5vw, 1.2rem);
+      padding: clamp(0.4rem, 1vw, 0.8rem) clamp(0.6rem, 1.5vw, 1rem);
+      background: var(--bg-card);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-gold);
+    }
+
+    .roadmap-phase {
+      font-weight: 700;
+      color: var(--accent-gold);
+      font-size: var(--small-size);
+      min-width: clamp(50px, 8vw, 80px);
+    }
+
+    .roadmap-desc {
+      color: var(--text-secondary);
+      font-size: var(--small-size);
+    }
+
+    .roadmap-time {
+      color: var(--text-dim);
+      font-size: var(--small-size);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    /* --- 手机模拟框 --- */
+    .phone-mockup {
+      width: clamp(140px, 20vw, 220px);
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.3);
+      padding: clamp(8px, 1vw, 12px);
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px;
+      padding: clamp(6px, 1vw, 10px);
+      font-size: clamp(0.4rem, 0.8vw, 0.65rem);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .phone-screen .mini-bar {
+      height: 3px;
+      border-radius: 2px;
+      margin-bottom: 4px;
+    }
+
+    .phone-screen .mini-card {
+      background: rgba(212, 160, 74, 0.08);
+      border-radius: 4px;
+      padding: 4px 6px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .phone-screen .mini-progress {
+      height: 2px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-screen .mini-progress::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      background: var(--accent-gold);
+      border-radius: 2px;
+    }
+
+    /* --- 商业模式网格 --- */
+    .biz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(0.4rem, 1vw, 0.8rem);
+    }
+
+    .biz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: clamp(0.6rem, 1.5vw, 1.2rem);
+    }
+
+    .biz-card-title {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--accent-gold-light);
+      margin-bottom: 4px;
+    }
+
+    .biz-card-desc {
+      color: var(--text-secondary);
+      font-size: var(--small-size);
+      line-height: 1.5;
+    }
+
+    /* --- 结尾页 --- */
+    .end-slide .slide-content {
+      align-items: center;
+      text-align: center;
+      gap: var(--content-gap);
+    }
+
+    .contact-info {
+      display: flex;
+      gap: clamp(1rem, 3vw, 3rem);
+      color: var(--text-secondary);
+      font-size: var(--small-size);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ===========================================
+         RESPONSIVE BREAKPOINTS
+         =========================================== */
+    @media (max-height: 700px) {
+      :root {
+        --slide-padding: clamp(0.75rem, 3vw, 2rem);
+        --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+        --title-size: clamp(1.5rem, 5vw, 3rem);
+        --h2-size: clamp(1.2rem, 3vw, 2rem);
+        --number-size: clamp(3rem, 10vw, 7rem);
+      }
+    }
+
+    @media (max-height: 600px) {
+      :root {
+        --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+        --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+        --title-size: clamp(1.2rem, 4vw, 2.2rem);
+        --h2-size: clamp(1rem, 2.5vw, 1.5rem);
+        --body-size: clamp(0.7rem, 1.2vw, 0.9rem);
+      }
+      .nav-dots, .big-number { display: none; }
+    }
+
+    @media (max-height: 500px) {
+      :root {
+        --slide-padding: clamp(0.4rem, 2vw, 1rem);
+        --title-size: clamp(1rem, 3.5vw, 1.8rem);
+        --h2-size: clamp(0.9rem, 2.5vw, 1.2rem);
+        --body-size: clamp(0.6rem, 1vw, 0.8rem);
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --title-size: clamp(1.5rem, 8vw, 2.5rem);
+      }
+      .biz-grid { grid-template-columns: 1fr; }
+      .phone-mockup { display: none; }
+    }
+
+    /* ===========================================
+         REDUCED MOTION
+         =========================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 进度条 -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- 导航圆点 -->
+  <nav class="nav-dots" id="navDots"></nav>
+
+
+  <!-- ==========================================
+       P1 封面
+       ========================================== -->
+  <section class="slide title-slide" data-slide="0">
+    <div class="slide-content">
+      <div class="reveal" style="transition-delay: 0.1s;">
+        <div class="title-deco" style="margin: 0 auto 8px;"></div>
+      </div>
+      <h1 class="title-main reveal" style="transition-delay: 0.2s;">十日谈</h1>
+      <p class="title-sub reveal" style="transition-delay: 0.4s;">
+        把人生拆成3000个格子<br/>每10天，遇见更好的自己
+      </p>
+      <div class="reveal" style="transition-delay: 0.6s;">
+        <div class="title-deco" style="margin: 8px auto 0;"></div>
+      </div>
+      <p class="reveal dim-text" style="transition-delay: 0.8s; font-size: var(--small-size); margin-top: 16px;">
+        AI混子团队 · 2026
+      </p>
+    </div>
+    <!-- 背景装饰：大字 -->
+    <div class="big-number" style="right: 5vw; bottom: 8vh; font-size: clamp(6rem, 18vw, 16rem); opacity: 0.03;">谈</div>
+  </section>
+
+
+  <!-- ==========================================
+       P2 痛点
+       ========================================== -->
+  <section class="slide" data-slide="1">
+    <span class="slide-number reveal">01 / 痛点</span>
+    <div class="slide-content" style="max-width: min(90vw, 700px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        为什么<span class="gold-text">90%</span>的人<br/>坚持不了好习惯？
+      </h2>
+      <div style="display: flex; flex-direction: column; gap: var(--element-gap);">
+        <div class="pain-point reveal">
+          <span class="pain-icon">01</span>
+          <div>
+            <div class="pain-title">目标太远 → 还没开始就放弃了</div>
+            <div class="pain-desc">"我要坚持一年"这种目标，光是想想就觉得累</div>
+          </div>
+        </div>
+        <div class="pain-point reveal">
+          <span class="pain-icon">02</span>
+          <div>
+            <div class="pain-title">选择太多 → 什么都想做，什么都没做</div>
+            <div class="pain-desc">想读书、想健身、想学英语……最后刷了一晚上手机</div>
+          </div>
+        </div>
+        <div class="pain-point reveal">
+          <span class="pain-icon">03</span>
+          <div>
+            <div class="pain-title">缺乏仪式感 → 打卡像完成任务</div>
+            <div class="pain-desc">每天打卡只是点个按钮，没有意义感的支撑</div>
+          </div>
+        </div>
+      </div>
+      <p class="reveal gold-text" style="margin-top: var(--content-gap); font-size: var(--h3-size); font-weight: 600;">
+        不是你不够努力，是工具不够聪明
+      </p>
+    </div>
+    <div class="big-number">02</div>
+  </section>
+
+
+  <!-- ==========================================
+       P3 解决方案
+       ========================================== -->
+  <section class="slide" data-slide="2">
+    <span class="slide-number reveal">02 / 解法</span>
+    <div class="slide-content" style="max-width: min(90vw, 700px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        十日谈的<span class="gold-text">解法</span>
+      </h2>
+      <div class="accent-line reveal" style="margin-bottom: var(--content-gap);"></div>
+      <div style="display: flex; flex-direction: column; gap: clamp(0.8rem, 2vh, 1.5rem);">
+        <div class="feature-card reveal">
+          <div class="gold-text" style="font-weight: 700; font-size: var(--body-size); margin-bottom: 4px;">
+            3285个十日格子
+          </div>
+          <div class="dim-text" style="font-size: var(--small-size);">
+            把90年人生拆成可触摸的格子 → 永远只看眼前10天
+          </div>
+        </div>
+        <div class="feature-card reveal">
+          <div class="gold-text" style="font-weight: 700; font-size: var(--body-size); margin-bottom: 4px;">
+            10个项目席位
+          </div>
+          <div class="dim-text" style="font-size: var(--small-size);">
+            每年只有10个名额 → 稀缺让你认真选择
+          </div>
+        </div>
+        <div class="feature-card reveal">
+          <div class="gold-text" style="font-weight: 700; font-size: var(--body-size); margin-bottom: 4px;">
+            人生坐标打卡
+          </div>
+          <div class="dim-text" style="font-size: var(--small-size);">
+            每次打卡标记在人生坐标上 → 让坚持有温度
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="big-number">03</div>
+  </section>
+
+
+  <!-- ==========================================
+       P4 核心机制① — 十日格·人生锚定
+       ========================================== -->
+  <section class="slide" data-slide="3">
+    <span class="slide-number reveal">03 / 核心机制</span>
+    <div class="slide-content" style="max-width: min(90vw, 750px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        十日格 · <span class="gold-text">人生锚定</span>
+      </h2>
+      <div class="accent-line reveal" style="margin-bottom: var(--content-gap);"></div>
+      <div class="reveal" style="display: flex; gap: clamp(1rem, 3vw, 3rem); align-items: center; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 200px;">
+          <div style="font-size: var(--body-size); line-height: 1.8; color: var(--text-secondary);">
+            <p style="margin-bottom: 8px;"><span class="gold-text">90年寿命</span> = 3285个十日格</p>
+            <p style="margin-bottom: 8px;">输入生日 → 系统计算你正处在人生的哪个格子</p>
+            <p>每次打卡都被记录在当时的<span class="gold-text">人生坐标</span>上</p>
+          </div>
+        </div>
+        <div style="flex-shrink: 0; text-align: center;">
+          <div style="font-size: var(--number-size); font-weight: 900; color: var(--accent-gold); line-height: 1; font-family: var(--font-display);">
+            960
+          </div>
+          <div class="dim-text" style="font-size: var(--small-size); margin-top: 4px;">
+            当前：人生第960个十日
+          </div>
+          <div style="margin-top: 8px;">
+            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden;">
+              <div style="width: 29.2%; height: 100%; background: linear-gradient(90deg, var(--accent-gold), var(--accent-warm)); border-radius: 2px;"></div>
+            </div>
+            <div class="dim-text" style="font-size: var(--small-size); margin-top: 4px;">29.2%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="big-number">04</div>
+  </section>
+
+
+  <!-- ==========================================
+       P5 核心机制② — 10席位
+       ========================================== -->
+  <section class="slide" data-slide="4">
+    <span class="slide-number reveal">04 / 核心机制</span>
+    <div class="slide-content" style="max-width: min(90vw, 700px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        10个席位 · <span class="gold-text">稀缺珍惜</span>
+      </h2>
+      <div class="accent-line reveal" style="margin-bottom: var(--content-gap);"></div>
+      <div style="display: flex; gap: clamp(1rem, 3vw, 2.5rem); flex-wrap: wrap; align-items: flex-start;">
+        <div style="flex: 1; min-width: 200px;">
+          <div style="display: flex; flex-direction: column; gap: clamp(0.4rem, 1vh, 0.8rem);">
+            <div class="feature-card reveal">
+              <div style="font-weight: 700; font-size: var(--body-size); color: var(--text-primary);">每年最多10个项目</div>
+              <div class="dim-text" style="font-size: var(--small-size); margin-top: 2px;">从注册日到年底，选定即锁定</div>
+            </div>
+            <div class="feature-card reveal">
+              <div style="font-weight: 700; font-size: var(--body-size); color: var(--text-primary);">年内不可替换</div>
+              <div class="dim-text" style="font-size: var(--small-size); margin-top: 2px;">除非触发放弃机制</div>
+            </div>
+            <div class="feature-card reveal">
+              <div style="font-weight: 700; font-size: var(--body-size); color: var(--text-primary);">年底自动归档</div>
+              <div class="dim-text" style="font-size: var(--small-size); margin-top: 2px;">新年席位清空，重新选择</div>
+            </div>
+          </div>
+        </div>
+        <!-- 席位可视化 -->
+        <div class="reveal" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; flex-shrink: 0;">
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: var(--accent-glow); border: 1px solid var(--accent-gold); display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 1.5vw, 14px);">📖</div>
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: var(--accent-glow); border: 1px solid var(--accent-gold); display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 1.5vw, 14px);">🏃</div>
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: var(--accent-glow); border: 1px solid var(--accent-gold); display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 1.5vw, 14px);">✍️</div>
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: var(--accent-glow); border: 1px solid var(--accent-gold); display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 1.5vw, 14px);">🧘</div>
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: var(--accent-glow); border: 1px solid var(--accent-gold); display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 1.5vw, 14px);">🎵</div>
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: var(--accent-glow); border: 1px solid var(--accent-gold); display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 1.5vw, 14px);">📚</div>
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1);"></div>
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1);"></div>
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1);"></div>
+          <div style="width: clamp(24px, 4vw, 40px); height: clamp(24px, 4vw, 40px); border-radius: 8px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1);"></div>
+        </div>
+      </div>
+      <p class="reveal gold-text" style="margin-top: var(--content-gap); font-size: var(--body-size); font-weight: 500; font-style: italic;">
+        不是限制你，是帮你聚焦
+      </p>
+    </div>
+    <div class="big-number">05</div>
+  </section>
+
+
+  <!-- ==========================================
+       P6 核心机制③ — 放弃机制
+       ========================================== -->
+  <section class="slide" data-slide="5">
+    <span class="slide-number reveal">05 / 核心机制</span>
+    <div class="slide-content" style="max-width: min(90vw, 700px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        放弃自由 · <span class="gold-text">用完成换自由</span>
+      </h2>
+      <div class="accent-line reveal" style="margin-bottom: var(--content-gap);"></div>
+      <div class="reveal" style="display: flex; align-items: center; gap: clamp(0.5rem, 2vw, 1.5rem); margin-bottom: var(--content-gap); flex-wrap: wrap;">
+        <div class="tag">完成3个周期</div>
+        <span class="dim-text" style="font-size: var(--h3-size);">→</span>
+        <div class="tag">可放弃1个项目</div>
+        <span class="dim-text" style="font-size: var(--h3-size);">→</span>
+        <div class="tag">释放1个席位</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: var(--element-gap);">
+        <div class="feature-card reveal">
+          <div style="font-size: var(--body-size); line-height: 1.7; color: var(--text-secondary);">
+            <span class="gold-text" style="font-weight: 700;">规则：</span>每个项目周期 = 打卡10次。累计完成3个项目周期后，可选择放弃1个进行中的项目。
+          </div>
+        </div>
+        <div class="feature-card reveal">
+          <div style="font-size: var(--body-size); line-height: 1.7; color: var(--text-secondary);">
+            <span class="gold-text" style="font-weight: 700;">归档：</span>放弃后，已完成的周期数据永久保留，该项目不再参与后续循环。
+          </div>
+        </div>
+      </div>
+      <p class="reveal gold-text" style="margin-top: var(--content-gap); font-size: var(--body-size); font-weight: 500; font-style: italic;">
+        放弃不是失败，是重新选择的勇气
+      </p>
+    </div>
+    <div class="big-number">06</div>
+  </section>
+
+
+  <!-- ==========================================
+       P7 产品功能展示
+       ========================================== -->
+  <section class="slide" data-slide="6">
+    <span class="slide-number reveal">06 / 产品</span>
+    <div class="slide-content" style="max-width: min(90vw, 800px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        核心功能<span class="gold-text">一览</span>
+      </h2>
+      <div style="display: flex; gap: clamp(1rem, 3vw, 3rem); align-items: flex-start; flex-wrap: wrap;">
+        <!-- 功能卡片 -->
+        <div style="flex: 1; min-width: 220px; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.4rem, 1vw, 0.8rem);">
+          <div class="feature-card reveal">
+            <div style="font-size: clamp(1.2rem, 2.5vw, 1.8rem); margin-bottom: 4px;">📊</div>
+            <div style="font-weight: 700; font-size: var(--body-size); color: var(--text-primary);">人生仪表盘</div>
+            <div class="dim-text" style="font-size: var(--small-size);">进度条 + 十日格 + 项目总览</div>
+          </div>
+          <div class="feature-card reveal">
+            <div style="font-size: clamp(1.2rem, 2.5vw, 1.8rem); margin-bottom: 4px;">✅</div>
+            <div style="font-weight: 700; font-size: var(--body-size); color: var(--text-primary);">每日打卡</div>
+            <div class="dim-text" style="font-size: var(--small-size);">文字 + 图片，记录每一天</div>
+          </div>
+          <div class="feature-card reveal">
+            <div style="font-size: clamp(1.2rem, 2.5vw, 1.8rem); margin-bottom: 4px;">📅</div>
+            <div style="font-weight: 700; font-size: var(--body-size); color: var(--text-primary);">十日日历</div>
+            <div class="dim-text" style="font-size: var(--small-size);">按十日格查看打卡分布</div>
+          </div>
+          <div class="feature-card reveal">
+            <div style="font-size: clamp(1.2rem, 2.5vw, 1.8rem); margin-bottom: 4px;">🏛️</div>
+            <div style="font-weight: 700; font-size: var(--body-size); color: var(--text-primary);">历史博物馆</div>
+            <div class="dim-text" style="font-size: var(--small-size);">年度归档 + 成长轨迹</div>
+          </div>
+        </div>
+        <!-- 手机模拟 -->
+        <div class="phone-mockup reveal">
+          <div class="phone-screen">
+            <div class="mini-bar" style="width: 100%; background: rgba(212,160,74,0.2);"></div>
+            <div style="text-align: center; margin-bottom: 6px;">
+              <div style="font-size: 0.5rem; color: var(--text-dim);">第 960 个十日</div>
+              <div style="font-size: 0.45rem; color: var(--text-dim);">04.13 — 04.22</div>
+              <div class="mini-progress" style="margin-top: 4px;"><div style="width: 29%;"></div></div>
+            </div>
+            <div class="mini-card">
+              <span>📖 阅读</span>
+              <span style="color: var(--accent-gold);">7/10</span>
+            </div>
+            <div class="mini-card">
+              <span>🏃 跑步</span>
+              <span style="color: var(--text-dim);">已完成</span>
+            </div>
+            <div class="mini-card">
+              <span>✍️ 写作</span>
+              <span style="color: var(--accent-gold);">3/10</span>
+            </div>
+            <div style="display: flex; justify-content: space-around; margin-top: 6px; font-size: 0.4rem; color: var(--text-dim);">
+              <span>项目</span><span>日历</span><span>博物馆</span><span>我的</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="big-number">07</div>
+  </section>
+
+
+  <!-- ==========================================
+       P8 用户旅程
+       ========================================== -->
+  <section class="slide" data-slide="7">
+    <span class="slide-number reveal">07 / 旅程</span>
+    <div class="slide-content" style="max-width: min(90vw, 700px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        用户的<span class="gold-text">一天</span>
+      </h2>
+      <div class="accent-line reveal" style="margin-bottom: var(--content-gap);"></div>
+      <div class="timeline">
+        <div class="timeline-item reveal">
+          <div class="timeline-step">打开App</div>
+          <div class="timeline-text">看到人生进度 → "今天的人生第960个十日，加油"</div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-step">完成习惯</div>
+          <div class="timeline-text">点击打卡 → 记录文字和图片 → 进度 +1</div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-step">打满10次</div>
+          <div class="timeline-text">全屏庆祝动画 → "你又走完了一个十日！"</div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-step">年底归档</div>
+          <div class="timeline-text">自动生成年度报告 → 新年重新出发</div>
+        </div>
+      </div>
+    </div>
+    <div class="big-number">08</div>
+  </section>
+
+
+  <!-- ==========================================
+       P9 竞品对比
+       ========================================== -->
+  <section class="slide" data-slide="8">
+    <span class="slide-number reveal">08 / 竞品</span>
+    <div class="slide-content" style="max-width: min(90vw, 750px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        我们<span class="gold-text">不一样</span>
+      </h2>
+      <div class="reveal" style="overflow: auto;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>功能</th>
+              <th>Keep</th>
+              <th>小日常</th>
+              <th>潮汐</th>
+              <th style="color: var(--accent-gold);">十日谈</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>定位</td>
+              <td>健身为主</td>
+              <td>习惯打卡</td>
+              <td>冥想为主</td>
+              <td>习惯 + 人生锚定</td>
+            </tr>
+            <tr>
+              <td>人生仪式感</td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="check-mark">✓</span></td>
+            </tr>
+            <tr>
+              <td>席位稀缺</td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="check-mark">✓</span></td>
+            </tr>
+            <tr>
+              <td>放弃机制</td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="check-mark">✓</span></td>
+            </tr>
+            <tr>
+              <td>年度归档</td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="cross-mark">—</span></td>
+              <td><span class="check-mark">✓</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="reveal" style="margin-top: var(--content-gap); font-size: var(--body-size); color: var(--text-secondary); text-align: center;">
+        <span class="gold-text" style="font-weight: 700;">唯一一个把"人生"和"习惯"绑定的产品</span>
+      </p>
+    </div>
+    <div class="big-number">09</div>
+  </section>
+
+
+  <!-- ==========================================
+       P10 市场与商业模式
+       ========================================== -->
+  <section class="slide" data-slide="9">
+    <span class="slide-number reveal">09 / 商业</span>
+    <div class="slide-content" style="max-width: min(90vw, 750px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        市场空间与<span class="gold-text">变现</span>
+      </h2>
+      <div class="reveal" style="margin-bottom: var(--content-gap);">
+        <span class="tag">目标用户：18-35岁习惯养成需求者</span>
+        <span class="gold-text" style="font-size: var(--h3-size); font-weight: 700; margin-left: 12px;">约 2亿+</span>
+      </div>
+      <div class="biz-grid">
+        <div class="biz-card reveal">
+          <div class="biz-card-title">基础功能</div>
+          <div class="biz-card-desc">打卡、日历、博物馆全部免费<br/>降低使用门槛，积累用户</div>
+        </div>
+        <div class="biz-card reveal">
+          <div class="biz-card-title">会员增值</div>
+          <div class="biz-card-desc">高级数据分析、无限图片存储<br/>自定义主题、专属文案库</div>
+        </div>
+        <div class="biz-card reveal">
+          <div class="biz-card-title">周边服务</div>
+          <div class="biz-card-desc">年度实体手册、习惯教练咨询<br/>线下十日工作坊</div>
+        </div>
+        <div class="biz-card reveal">
+          <div class="biz-card-title">B端SaaS</div>
+          <div class="biz-card-desc">企业员工习惯养成方案<br/>团队打卡、数据看板</div>
+        </div>
+      </div>
+    </div>
+    <div class="big-number">10</div>
+  </section>
+
+
+  <!-- ==========================================
+       P11 发展路线图
+       ========================================== -->
+  <section class="slide" data-slide="10">
+    <span class="slide-number reveal">10 / 路线</span>
+    <div class="slide-content" style="max-width: min(90vw, 700px);">
+      <h2 class="reveal" style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">
+        发展<span class="gold-text">路线</span>
+      </h2>
+      <div class="roadmap">
+        <div class="roadmap-item reveal">
+          <span class="roadmap-phase">Phase 1</span>
+          <span class="roadmap-desc">MVP：H5 + LocalStorage，核心打卡功能</span>
+          <span class="roadmap-time">2-3 周</span>
+        </div>
+        <div class="roadmap-item reveal">
+          <span class="roadmap-phase">Phase 2</span>
+          <span class="roadmap-desc">十日日历、庆祝动画、每日文案系统</span>
+          <span class="roadmap-time">1-2 周</span>
+        </div>
+        <div class="roadmap-item reveal">
+          <span class="roadmap-phase">Phase 3</span>
+          <span class="roadmap-desc">后端接入、用户系统、云端数据同步</span>
+          <span class="roadmap-time">2-3 周</span>
+        </div>
+        <div class="roadmap-item reveal">
+          <span class="roadmap-phase">Phase 4</span>
+          <span class="roadmap-desc">历史博物馆、分享海报、年度总结</span>
+          <span class="roadmap-time">1-2 周</span>
+        </div>
+        <div class="roadmap-item reveal">
+          <span class="roadmap-phase">Phase 5</span>
+          <span class="roadmap-desc">桌面小组件、小组共修、多端适配</span>
+          <span class="roadmap-time">长期迭代</span>
+        </div>
+      </div>
+    </div>
+    <div class="big-number">11</div>
+  </section>
+
+
+  <!-- ==========================================
+       P12 结尾
+       ========================================== -->
+  <section class="slide end-slide" data-slide="11">
+    <div class="slide-content">
+      <div class="reveal" style="transition-delay: 0.1s;">
+        <div class="title-deco" style="margin: 0 auto 8px;"></div>
+      </div>
+      <h1 class="title-main reveal" style="transition-delay: 0.3s; font-size: clamp(2.5rem, 8vw, 6rem);">十日谈</h1>
+      <p class="reveal title-sub" style="transition-delay: 0.5s;">
+        每10天，遇见更好的自己
+      </p>
+      <div class="reveal" style="transition-delay: 0.7s;">
+        <div class="title-deco" style="margin: 12px auto;"></div>
+      </div>
+      <div class="contact-info reveal" style="transition-delay: 0.9s;">
+        <div class="contact-item">
+          <span>📧</span> <span>hello@shiritan.com</span>
+        </div>
+        <div class="contact-item">
+          <span>💬</span> <span>WeChat: shiritan2026</span>
+        </div>
+      </div>
+      <p class="reveal dim-text" style="transition-delay: 1.1s; font-size: var(--small-size); margin-top: 24px;">
+        感谢观看
+      </p>
+    </div>
+  </section>
+
+
+  <!-- ===========================================
+       JAVASCRIPT — 幻灯片控制器
+       =========================================== -->
+  <script>
+    class SlidePresentation {
+      constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.currentSlide = 0;
+        this.isScrolling = false;
+        this.touchStartY = 0;
+
+        this.setupIntersectionObserver();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        this.setupProgressBar();
+        this.setupNavDots();
+      }
+
+      /* === Intersection Observer：滚动触发动画 === */
+      setupIntersectionObserver() {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                const idx = Array.from(this.slides).indexOf(entry.target);
+                this.currentSlide = idx;
+                this.updateProgress();
+                this.updateNavDots();
+              }
+            });
+          },
+          { threshold: 0.5 }
+        );
+        this.slides.forEach((s) => observer.observe(s));
+      }
+
+      /* === 键盘导航 === */
+      setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            this.goToSlide(this.currentSlide + 1);
+          } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault();
+            this.goToSlide(this.currentSlide - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            this.goToSlide(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            this.goToSlide(this.slides.length - 1);
+          }
+        });
+      }
+
+      /* === 鼠标滚轮导航 === */
+      setupWheelNav() {
+        let timeout;
+        document.addEventListener('wheel', (e) => {
+          if (this.isScrolling) return;
+          clearTimeout(timeout);
+          timeout = setTimeout(() => {
+            if (Math.abs(e.deltaY) > 30) {
+              const dir = e.deltaY > 0 ? 1 : -1;
+              this.goToSlide(this.currentSlide + dir);
+              this.isScrolling = true;
+              setTimeout(() => { this.isScrolling = false; }, 800);
+            }
+          }, 50);
+        }, { passive: true });
+      }
+
+      /* === 触摸滑动导航 === */
+      setupTouchNav() {
+        document.addEventListener('touchstart', (e) => {
+          this.touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+          const diff = this.touchStartY - e.changedTouches[0].clientY;
+          if (Math.abs(diff) > 50) {
+            const dir = diff > 0 ? 1 : -1;
+            this.goToSlide(this.currentSlide + dir);
+          }
+        }, { passive: true });
+      }
+
+      /* === 跳转到指定幻灯片 === */
+      goToSlide(index) {
+        if (index < 0 || index >= this.slides.length) return;
+        this.slides[index].scrollIntoView({ behavior: 'smooth' });
+        this.currentSlide = index;
+      }
+
+      /* === 进度条 === */
+      setupProgressBar() {
+        this.progressBar = document.getElementById('progressBar');
+        this.updateProgress();
+      }
+
+      updateProgress() {
+        if (!this.progressBar) return;
+        const pct = ((this.currentSlide + 1) / this.slides.length) * 100;
+        this.progressBar.style.width = pct + '%';
+      }
+
+      /* === 导航圆点 === */
+      setupNavDots() {
+        this.navDotsContainer = document.getElementById('navDots');
+        this.navDotsContainer.innerHTML = '';
+        this.slides.forEach((_, i) => {
+          const dot = document.createElement('button');
+          dot.className = 'nav-dot';
+          dot.setAttribute('aria-label', `跳转到第 ${i + 1} 页`);
+          dot.addEventListener('click', () => this.goToSlide(i));
+          this.navDotsContainer.appendChild(dot);
+        });
+        this.navDots = this.navDotsContainer.querySelectorAll('.nav-dot');
+        this.updateNavDots();
+      }
+
+      updateNavDots() {
+        if (!this.navDots) return;
+        this.navDots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === this.currentSlide);
+        });
+      }
+    }
+
+    /* === 启动 === */
+    new SlidePresentation();
+  </script>
+
+</body>
+</html>
